@@ -27,5 +27,5 @@ stages:
             parameters:
               serviceConnection: $(serviceConnection)
               workingDirectory: $(workingDir)
-              varFile: infra/environments/dev.tfvars
+              varFile: environments/dev.tfvars
               command: plan
