@@ -10,7 +10,7 @@ terraform {
 
   backend "azurerm" {
     resource_group_name  = "rg-tfstate-ai200-dev"
-    storage_account_name = "sttfai200REPLACEME"
+    storage_account_name = "sttfai20088cb1945"
     container_name       = "tfstate"
     key                  = "ai200-dev.terraform.tfstate"
     use_oidc             = true
