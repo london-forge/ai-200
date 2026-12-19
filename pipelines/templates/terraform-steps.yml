@@ -9,7 +9,7 @@ parameters:
     default: $(System.DefaultWorkingDirectory)/infra
   - name: varFile
     type: string
-    default: environments/dev.tfvars
+    default: infra/environments/dev.tfvars
   - name: command
     type: string
     values:
