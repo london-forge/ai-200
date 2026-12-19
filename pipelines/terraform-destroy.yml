@@ -1,0 +1,29 @@
+# Manual-only teardown pipeline so you can clean up AI-200 study resources when done.
+trigger: none
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  serviceConnection: sc-azure-terraform-dev
+  workingDir: $(System.DefaultWorkingDirectory)/infra
+
+stages:
+  - stage: DestroyDev
+    displayName: Terraform Destroy (dev)
+    jobs:
+      - deployment: Destroy
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+
+                - template: templates/terraform-steps.yml
+                  parameters:
+                    serviceConnection: $(serviceConnection)
+                    workingDirectory: $(workingDir)
+                    varFile: environments/dev.tfvars
+                    command: destroy
