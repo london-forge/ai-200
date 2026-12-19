@@ -1,0 +1,57 @@
+# Main branch deployment pipeline — plans dev, publishes artifact, and applies to the dev environment.
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    include:
+      - infra/*
+      - pipelines/*
+
+pr: none
+
+pool:
+  vmImage: ubuntu-latest
+
+variables:
+  serviceConnection: sc-azure-terraform-dev
+  workingDir: $(System.DefaultWorkingDirectory)/infra
+
+stages:
+  - stage: PlanDev
+    displayName: Terraform Plan (dev)
+    jobs:
+      - job: Plan
+        steps:
+          - template: templates/terraform-steps.yml
+            parameters:
+              serviceConnection: $(serviceConnection)
+              workingDirectory: $(workingDir)
+              varFile: environments/dev.tfvars
+              command: plan
+
+          - publish: $(workingDir)/dev.tfplan
+            artifact: tfplan
+
+  - stage: ApplyDev
+    displayName: Terraform Apply (dev)
+    dependsOn: PlanDev
+    condition: succeeded()
+    jobs:
+      - deployment: Apply
+        environment: dev
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - checkout: self
+                - download: current
+                  artifact: tfplan
+
+                - template: templates/terraform-steps.yml
+                  parameters:
+                    serviceConnection: $(serviceConnection)
+                    workingDirectory: $(workingDir)
+                    varFile: environments/dev.tfvars
+                    command: apply
+                    planFilePath: $(Pipeline.Workspace)/tfplan/dev.tfplan
