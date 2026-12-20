@@ -1,4 +1,7 @@
 parameters:
+  - name: terraformVersion
+    type: string
+    default: '1.10.5'
   - name: serviceConnection
     type: string
   - name: workingDirectory
@@ -18,6 +21,14 @@ parameters:
     default: $(Pipeline.Workspace)/tfplan/dev.tfplan
 
 steps:
+  - bash: |
+      set -euo pipefail
+      TF_VERSION="${{ parameters.terraformVersion }}"
+      curl -fsSL "https://releases.hashicorp.com/terraform/${TF_VERSION}/terraform_${TF_VERSION}_linux_amd64.zip" -o /tmp/terraform.zip
+      sudo unzip -o /tmp/terraform.zip -d /usr/local/bin
+      rm -f /tmp/terraform.zip
+      terraform version
+    displayName: "Install Terraform ${{ parameters.terraformVersion }}"
   - task: AzureCLI@2
     displayName: "Terraform ${{ parameters.command }} (OIDC)"
     inputs:
