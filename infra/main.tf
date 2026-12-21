@@ -16,25 +16,25 @@ resource "azurerm_resource_group" "main" {
 }
 
 # Managed identity
-resource "azurerm_user_assigned_identity" "ai200_api_user" {
+resource "azurerm_user_assigned_identity" "api_user" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
 
-  name = "ai200_api_user"
+  name = "api_user"
 
-  depends_on = [azurerm_container_registry.ai200_acr]
+  depends_on = [azurerm_container_registry.api_registry]
 }
 
 # Role assignments
-resource "azurerm_role_assignment" "ai200_container_role" {
-  scope                = azurerm_container_registry.ai200_acr.id
+resource "azurerm_role_assignment" "container_role" {
+  scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPull"
-  principal_id         = azurerm_user_assigned_identity.ai200_api_user.principal_id
+  principal_id         = azurerm_user_assigned_identity.api_user.principal_id
 }
 
 # Container registry
-resource "azurerm_container_registry" "ai200_acr" {
-  name                = "ai200_acr"
+resource "azurerm_container_registry" "api_registry" {
+  name                = "api_registry"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   sku                 = "Basic"
