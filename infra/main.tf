@@ -34,9 +34,9 @@ resource "azurerm_role_assignment" "ai200_container_role" {
 
 # Container registry
 resource "azurerm_container_registry" "ai200_acr" {
-  name               = "ai200_acr"
+  name                = "ai200_acr"
   resource_group_name = azurerm_resource_group.main.name
-  location           = azurerm_resource_group.main.location
-  sku                = "Basic"
-  admin_enabled      = false
+  location            = azurerm_resource_group.main.location
+  sku                 = "Basic"
+  admin_enabled       = false
 }
