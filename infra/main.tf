@@ -27,9 +27,9 @@ resource "azurerm_user_assigned_identity" "ai200_api_user" {
 
 # Role assignments
 resource "azurerm_role_assignment" "ai200_container_role" {
-  scope = azurerm_container_registry.ai200_acr.id
+  scope                = azurerm_container_registry.ai200_acr.id
   role_definition_name = "AcrPull"
-  azurerm_user_assigned_identity.ai200_api_user.principal_id
+  principal_id         = azurerm_user_assigned_identity.ai200_api_user.principal_id
 }
 
 # Container registry
@@ -37,6 +37,6 @@ resource "azurerm_container_registry" "ai200_acr" {
   name               = "ai200_acr"
   reource_group_name = azurerm_resource_group.main.name
   location           = azurerm_resource_group.main.location
-  sku = "Basic"
-  admin_enabled = false
+  sku                = "Basic"
+  admin_enabled      = false
 }
