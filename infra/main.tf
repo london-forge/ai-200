@@ -15,4 +15,28 @@ resource "azurerm_resource_group" "main" {
   tags     = local.common_tags
 }
 
-# Add your AI-200 study resources below (ACR, Container Apps, Functions, Service Bus, etc.)
+# Managed identity
+resource "azurerm_user_assigned_identity" "ai200_api_user" {
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+
+  name = "ai200_api_user"
+
+  depends_on = [azurerm_container_registry.ai200_acr]
+}
+
+# Role assignments
+resource "azurerm_role_assignment" "ai200_container_role" {
+  scope = azurerm_container_registry.ai200_acr.id
+  role_definition_name = "AcrPull"
+  azurerm_user_assigned_identity.ai200_api_user.principal_id
+}
+
+# Container registry
+resource "azurerm_container_registry" "ai200_acr" {
+  name               = "ai200_acr"
+  reource_group_name = azurerm_resource_group.main.name
+  location           = azurerm_resource_group.main.location
+  sku = "Basic"
+  admin_enabled = false
+}
