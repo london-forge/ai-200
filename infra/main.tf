@@ -19,8 +19,7 @@ resource "azurerm_resource_group" "main" {
 resource "azurerm_user_assigned_identity" "api_user" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
-
-  name = "api_user"
+  name                = "api_user"
 
   depends_on = [azurerm_container_registry.api_registry]
 }
@@ -32,11 +31,51 @@ resource "azurerm_role_assignment" "container_role" {
   principal_id         = azurerm_user_assigned_identity.api_user.principal_id
 }
 
-# Container registry
+# Logging
+resource "azurerm_log_analytics_workspace" "api_log_workspace" {
+  name                = "Chatty-Logs"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  sku                 = "PerGB2018"
+  retention_in_days   = 30
+  daily_quota_gb      = 1
+  tags                = local.common_tags
+}
+
+# Container resources
 resource "azurerm_container_registry" "api_registry" {
   name                = "chattyapiregistry"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   sku                 = "Basic"
   admin_enabled       = false
+  tags                = local.common_tags
+}
+
+resource "azurerm_container_app_environment" "api_app_environment" {
+  name                       = "Chatty-Environment"
+  location                   = azurerm_resource_group.main.location
+  resource_group_name        = azurerm_resource_group.main.name
+  log_analytics_workspace_id = azurerm_log_analytics_workspace.api_log_workspace.id
+  tags                       = local.common_tags
+}
+
+resource "azurerm_container_app" "chatty_api_app" {
+  name                         = "chatty-api"
+  container_app_environment_id = azurerm_container_app_environment.api_app_environment.id
+  resource_group_name          = azurerm_resource_group.main.name
+  revision_mode                = "Single"
+
+  template {
+    # Using this sample container for now. 
+    # This will be replaced with the real API image later.
+    container {
+      name   = "tempcontainerapp"
+      image  = "mcr.microsoft.com/k8se/quickstart:latest"
+      cpu    = 0.25
+      memory = "0.5Gi"
+    }
+  }
+
+  tags = local.common_tags
 }
