@@ -34,7 +34,7 @@ resource "azurerm_role_assignment" "container_role" {
 
 # Container registry
 resource "azurerm_container_registry" "api_registry" {
-  name                = "api_registry"
+  name                = "apiregistry"
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   sku                 = "Basic"
