@@ -38,10 +38,6 @@ stages:
           $(buildTag)
           $(latestTag)
         dockerFile: $(workingDir)/Dockerfile
-        arguments: |
-          --sbom = true
-          --attest type=Provenance
-          --cache-from $(imageName):latest
     - task: Docker@2
       displayName: 'Push Docker Image'
       inputs:
