@@ -24,11 +24,23 @@ resource "azurerm_user_assigned_identity" "api_user" {
   depends_on = [azurerm_container_registry.api_registry]
 }
 
+resource "azurerm_user_assigned_identity" "ado_acr_push" {
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  name                = "id-ado-registry-deploy-dev"
+}
+
 # Role assignments
 resource "azurerm_role_assignment" "container_role" {
   scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPull"
   principal_id         = azurerm_user_assigned_identity.api_user.principal_id
+}
+
+resource "azurerm_role_assignment" "registry_push" {
+  scope                = azurerm_container_registry.api_registry.id
+  role_definition_name = "AcrPush"
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.id
 }
 
 # Logging
