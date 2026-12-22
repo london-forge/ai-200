@@ -93,7 +93,7 @@ resource "azurerm_container_app" "chatty_api_app" {
     target_port      = 8000
     external_enabled = true
     traffic_weight {
-      percentage = 100
+      percentage      = 100
       latest_revision = "latest"
     }
   }
