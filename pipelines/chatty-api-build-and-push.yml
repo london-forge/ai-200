@@ -12,7 +12,7 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  serviceConnection: sc-azure-docker-dev
+  serviceConnection: sc-azure-registry-dev
   workingDir: $(System.DefaultWorkingDirectory)/app
   imageName: chattyapi
   buildTag: $(BuildId)
