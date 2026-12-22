@@ -94,7 +94,7 @@ resource "azurerm_container_app" "chatty_api_app" {
     external_enabled = true
     traffic_weight {
       percentage      = 100
-      latest_revision = "latest"
+      latest_revision = true
     }
   }
 
