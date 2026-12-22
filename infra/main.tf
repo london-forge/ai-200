@@ -89,6 +89,14 @@ resource "azurerm_container_app" "chatty_api_app" {
     }
   }
 
+  ingress {
+    target_port      = 8000
+    external_enabled = true
+    traffic_weight {
+      percentage = 100
+    }
+  }
+
   # Prevent terraform apply from stomping on images
   #  we're pushing via another pipeline.
   lifecycle {
