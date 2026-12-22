@@ -79,14 +79,22 @@ resource "azurerm_container_app" "chatty_api_app" {
   revision_mode                = "Single"
 
   template {
-    # Using this sample container for now. 
-    # This will be replaced with the real API image later.
+    # Temp container image for resource creation
+    # The real image we need is pushed by another pipeline.
     container {
       name   = "tempcontainerapp"
       image  = "mcr.microsoft.com/k8se/quickstart:latest"
       cpu    = 0.25
       memory = "0.5Gi"
     }
+  }
+
+  # Prevent terraform apply from stomping on images
+  #  we're pushing via another pipeline.
+  lifecycle {
+    ignore_changes = [
+      template[0].container[0].image
+    ]
   }
 
   tags = local.common_tags
