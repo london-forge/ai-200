@@ -15,7 +15,7 @@ variables:
   serviceConnection: sc-azure-registry-dev
   workingDir: $(System.DefaultWorkingDirectory)/app
   imageName: chattyapi
-  buildTag: $(BuildId)
+  buildTag: $(Build.BuildId)
   latestTag: 'latest'
 
 stages:
