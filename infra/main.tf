@@ -24,11 +24,23 @@ resource "azurerm_user_assigned_identity" "api_user" {
   depends_on = [azurerm_container_registry.api_registry]
 }
 
+resource "azurerm_user_assigned_identity" "ado_acr_push" {
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  name                = "id-ado-registry-deploy-dev"
+}
+
 # Role assignments
 resource "azurerm_role_assignment" "container_role" {
   scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPull"
   principal_id         = azurerm_user_assigned_identity.api_user.principal_id
+}
+
+resource "azurerm_role_assignment" "registry_push" {
+  scope                = azurerm_container_registry.api_registry.id
+  role_definition_name = "AcrPush"
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.id
 }
 
 # Logging
@@ -67,14 +79,31 @@ resource "azurerm_container_app" "chatty_api_app" {
   revision_mode                = "Single"
 
   template {
-    # Using this sample container for now. 
-    # This will be replaced with the real API image later.
+    # Temp container image for resource creation
+    # The real image we need is pushed by another pipeline.
     container {
       name   = "tempcontainerapp"
       image  = "mcr.microsoft.com/k8se/quickstart:latest"
       cpu    = 0.25
       memory = "0.5Gi"
     }
+  }
+
+  ingress {
+    target_port      = 8000
+    external_enabled = true
+    traffic_weight {
+      percentage      = 100
+      latest_revision = true
+    }
+  }
+
+  # Prevent terraform apply from stomping on images
+  #  we're pushing via another pipeline.
+  lifecycle {
+    ignore_changes = [
+      template[0].container[0].image
+    ]
   }
 
   tags = local.common_tags
