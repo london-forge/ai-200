@@ -40,7 +40,7 @@ resource "azurerm_role_assignment" "container_role" {
 resource "azurerm_role_assignment" "registry_push" {
   scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPush"
-  principal_id         = azurerm_user_assigned_identity.ado_acr_push.id
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
 }
 
 # Logging
