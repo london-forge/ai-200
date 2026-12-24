@@ -12,7 +12,8 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  serviceConnection: sc-azure-registry-dev
+  registryServiceConnection: sc-azure-registry-dev
+  managementServiceConnection: sc-azure-management-dev
   workingDir: $(System.DefaultWorkingDirectory)/app
   imageName: chattyapi
   buildTag: $(Build.BuildId)
@@ -29,7 +30,7 @@ stages:
       displayName: 'Docker Login'
       inputs:
         command: login
-        containerRegistry: $(serviceConnection)
+        containerRegistry: $(registryServiceConnection)
     - task: Docker@2
       displayName: 'Build Docker Image'
       inputs:
@@ -50,7 +51,7 @@ stages:
     - task: AzureCLI@2
       displayName: 'Restart Container App Revision'
       inputs:
-        azureSubscription: $(serviceConnection)
+        azureSubscription: $(managementServiceConnection)
         scriptType: 'bash'
         scriptLocation: 'inlineScript'
         inlineScript: |
