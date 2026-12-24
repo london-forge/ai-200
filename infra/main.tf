@@ -45,7 +45,7 @@ resource "azurerm_role_assignment" "registry_push" {
 
 # Logging
 resource "azurerm_log_analytics_workspace" "api_log_workspace" {
-  name                = "Chatty-Logs"
+  name                = "chattylogs"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   sku                 = "PerGB2018"
@@ -65,7 +65,7 @@ resource "azurerm_container_registry" "api_registry" {
 }
 
 resource "azurerm_container_app_environment" "api_app_environment" {
-  name                       = "Chatty-Environment"
+  name                       = "chattyenvironment"
   location                   = azurerm_resource_group.main.location
   resource_group_name        = azurerm_resource_group.main.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.api_log_workspace.id
@@ -73,7 +73,7 @@ resource "azurerm_container_app_environment" "api_app_environment" {
 }
 
 resource "azurerm_container_app" "chatty_api_app" {
-  name                         = "chatty-api"
+  name                         = "chattyapi"
   container_app_environment_id = azurerm_container_app_environment.api_app_environment.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Single"

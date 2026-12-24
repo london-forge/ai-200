@@ -12,11 +12,13 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  serviceConnection: sc-azure-registry-dev
+  registryServiceConnection: sc-azure-registry-dev
+  managementServiceConnection: sc-azure-management-dev
   workingDir: $(System.DefaultWorkingDirectory)/app
   imageName: chattyapi
   buildTag: $(Build.BuildId)
   latestTag: 'latest'
+  resourceGroup: 'rg-ai200-dev'
 
 stages:
 - stage: Build
@@ -28,7 +30,7 @@ stages:
       displayName: 'Docker Login'
       inputs:
         command: login
-        containerRegistry: $(serviceConnection)
+        containerRegistry: $(registryServiceConnection)
     - task: Docker@2
       displayName: 'Build Docker Image'
       inputs:
@@ -46,3 +48,19 @@ stages:
         tags: |
           $(buildTag)
           $(latestTag)
+    - task: AzureCLI@2
+      displayName: 'Restart Container App Revision'
+      inputs:
+        azureSubscription: $(managementServiceConnection)
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          REVISION=$(az containerapp show \
+            --name $(imageName) \
+            --resource-group $(resourceGroup) \
+            --query "properties.latestRevisionName" -o tsv)
+
+          az containerapp revision restart \
+            --name $(imageName) \
+            --resource-group $(resourceGroup) \
+            --revision "$REVISION"
