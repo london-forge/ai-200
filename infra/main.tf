@@ -111,7 +111,7 @@ resource "azurerm_container_app" "chatty_api_app" {
     identity = azurerm_user_assigned_identity.api_user.id
   }
   depends_on = [azurerm_role_assignment.container_role]
-  
+
 
   # Prevent terraform apply from stomping on images
   #  we're pushing via another pipeline.
