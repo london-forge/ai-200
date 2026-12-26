@@ -20,8 +20,6 @@ resource "azurerm_user_assigned_identity" "api_user" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   name                = "api_user"
-
-  depends_on = [azurerm_container_registry.api_registry]
 }
 
 resource "azurerm_user_assigned_identity" "ado_acr_push" {
@@ -103,6 +101,17 @@ resource "azurerm_container_app" "chatty_api_app" {
       latest_revision = true
     }
   }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.api_user.id]
+  }
+  registry {
+    server   = azurerm_container_registry.api_registry.login_server
+    identity = azurerm_user_assigned_identity.api_user.id
+  }
+  depends_on = [azurerm_role_assignment.container_role]
+  
 
   # Prevent terraform apply from stomping on images
   #  we're pushing via another pipeline.
