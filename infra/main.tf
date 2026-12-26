@@ -31,6 +31,12 @@ resource "azurerm_user_assigned_identity" "ado_acr_push" {
 }
 
 # Role assignments
+resource "azurerm_role_assignment" "container_app_contributor" {
+  scope                = azurerm_container_app.chatty_api_app.id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
+}
+
 resource "azurerm_role_assignment" "container_role" {
   scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPull"
