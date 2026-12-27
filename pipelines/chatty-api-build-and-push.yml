@@ -56,4 +56,4 @@ stages:
         scriptLocation: 'inlineScript'
         inlineScript: |
           az containerapp update -n chattyapi -g rg-ai200-dev \
-          --image <your-acr>.azurecr.io/chattyapi:$(Build.BuildId)
+          --image chattyapiregistry.azurecr.io/chattyapi:$(Build.BuildId)
