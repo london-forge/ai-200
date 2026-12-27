@@ -9,6 +9,8 @@ locals {
   )
 }
 
+data "azurerm_client_config" "current" {}
+
 resource "azurerm_resource_group" "main" {
   name     = "rg-${var.project_name}-${var.environment}"
   location = var.location
@@ -44,6 +46,12 @@ resource "azurerm_role_assignment" "container_role" {
 resource "azurerm_role_assignment" "registry_push" {
   scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPush"
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
+}
+
+resource "azurerm_role_assignment" "deploy_sub_reader" {
+  scope                = "/subscriptions/${data.azurerm_client_config.current.subscription_id}"
+  role_definition_name = "Reader"
   principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
 }
 
