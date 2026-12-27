@@ -110,6 +110,21 @@ resource "azurerm_container_app" "chatty_api_app" {
       image  = "mcr.microsoft.com/k8se/quickstart:latest"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name = "STORAGE_URL"
+        value = azurerm_storage_account.main.primary_blob_endpoint
+      }
+
+      env {
+        name = "SERVICE_BUS_URL"
+        value = azurerm_servicebus_namespace.main.endpoint
+      }
+
+      env {
+        name = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.api_user.id
+      }
     }
   }
 
