@@ -112,17 +112,17 @@ resource "azurerm_container_app" "chatty_api_app" {
       memory = "0.5Gi"
 
       env {
-        name = "STORAGE_URL"
+        name  = "STORAGE_URL"
         value = azurerm_storage_account.main.primary_blob_endpoint
       }
 
       env {
-        name = "SERVICE_BUS_URL"
+        name  = "SERVICE_BUS_URL"
         value = azurerm_servicebus_namespace.main.endpoint
       }
 
       env {
-        name = "AZURE_CLIENT_ID"
+        name  = "AZURE_CLIENT_ID"
         value = azurerm_user_assigned_identity.api_user.id
       }
     }
