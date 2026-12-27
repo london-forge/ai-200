@@ -161,7 +161,7 @@ resource "azurerm_container_app" "chatty_api_app" {
 
 # Storage
 resource "azurerm_storage_account" "main" {
-  name                     = "mainstorage"
+  name                     = "chattymainstorage"
   resource_group_name      = azurerm_resource_group.main.name
   location                 = azurerm_resource_group.main.location
   account_tier             = "Standard"

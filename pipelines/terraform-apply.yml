@@ -6,7 +6,6 @@ trigger:
   paths:
     include:
       - infra/*
-      - pipelines/*
 
 pr: none
 
