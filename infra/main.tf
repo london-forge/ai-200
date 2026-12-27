@@ -131,3 +131,36 @@ resource "azurerm_container_app" "chatty_api_app" {
 
   tags = local.common_tags
 }
+
+# Storage
+resource "azurerm_storage_account" "main" {
+  name                     = "main"
+  resource_group_name      = azurerm_resource_group.main.name
+  location                 = azurerm_resource_group.main.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+
+  tags = local.common_tags
+}
+
+resource "azurerm_storage_container" "documents" {
+  name                  = "documents"
+  storage_account_id    = azurerm_storage_account.main.id
+  container_access_type = "private"
+}
+
+# Service bus
+resource "azurerm_servicebus_namespace" "main" {
+  name                = "main"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  sku                 = "Basic"
+
+  tags = local.common_tags
+}
+
+resource "azurerm_servicebus_queue" "ingest_jobs" {
+  name                 = "ingest_jobs"
+  namespace_id         = azurerm_servicebus_namespace.main.id
+  partitioning_enabled = false
+}
