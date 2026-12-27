@@ -55,6 +55,18 @@ resource "azurerm_role_assignment" "deploy_sub_reader" {
   principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
 }
 
+resource "azurerm_role_assignment" "api_user_blob_contributor" {
+  scope                = azurerm_storage_container.documents.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.api_user.principal_id
+}
+
+resource "azurerm_role_assignment" "api_user_ingest_queue_sender" {
+  scope                = azurerm_servicebus_queue.ingest_jobs.id
+  role_definition_name = "Azure Service Bus Data Sender"
+  principal_id         = azurerm_user_assigned_identity.api_user.principal_id
+}
+
 # Logging
 resource "azurerm_log_analytics_workspace" "api_log_workspace" {
   name                = "chattylogs"
