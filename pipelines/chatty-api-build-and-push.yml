@@ -49,13 +49,11 @@ stages:
           $(buildTag)
           $(latestTag)
     - task: AzureCLI@2
-      displayName: 'Restart Container App Revision'
+      displayName: 'Update Container App Image'
       inputs:
         azureSubscription: $(managementServiceConnection)
         scriptType: 'bash'
         scriptLocation: 'inlineScript'
         inlineScript: |
-          az account show --query "{sub:id, user:user.name}" -o json
-          az provider show -n Microsoft.App --query registrationState -o tsv
           az containerapp update -n chattyapi -g rg-ai200-dev \
           --image chattyapiregistry.azurecr.io/chattyapi:$(Build.BuildId)
