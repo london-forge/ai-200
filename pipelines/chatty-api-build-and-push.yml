@@ -55,12 +55,5 @@ stages:
         scriptType: 'bash'
         scriptLocation: 'inlineScript'
         inlineScript: |
-          REVISION=$(az containerapp show \
-            --name $(imageName) \
-            --resource-group $(resourceGroup) \
-            --query "properties.latestRevisionName" -o tsv)
-
-          az containerapp revision restart \
-            --name $(imageName) \
-            --resource-group $(resourceGroup) \
-            --revision "$REVISION"
+          az containerapp update -n chattyapi -g rg-ai200-dev \
+          --image <your-acr>.azurecr.io/chattyapi:$(Build.BuildId)
