@@ -178,7 +178,7 @@ resource "azurerm_storage_container" "documents" {
 
 # Service bus
 resource "azurerm_servicebus_namespace" "main" {
-  name                = "mainbus"
+  name                = "chattymainbus"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   sku                 = "Basic"
