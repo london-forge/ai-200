@@ -12,11 +12,13 @@ pool:
   vmImage: ubuntu-latest
 
 variables:
-  serviceConnection: sc-azure-registry-dev
+  registryServiceConnection: sc-azure-registry-dev
+  managementServiceConnection: sc-azure-management-dev
   workingDir: $(System.DefaultWorkingDirectory)/app
   imageName: chattyapi
   buildTag: $(Build.BuildId)
   latestTag: 'latest'
+  resourceGroup: 'rg-ai200-dev'
 
 stages:
 - stage: Build
@@ -28,7 +30,7 @@ stages:
       displayName: 'Docker Login'
       inputs:
         command: login
-        containerRegistry: $(serviceConnection)
+        containerRegistry: $(registryServiceConnection)
     - task: Docker@2
       displayName: 'Build Docker Image'
       inputs:
@@ -46,3 +48,12 @@ stages:
         tags: |
           $(buildTag)
           $(latestTag)
+    - task: AzureCLI@2
+      displayName: 'Update Container App Image'
+      inputs:
+        azureSubscription: $(managementServiceConnection)
+        scriptType: 'bash'
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          az containerapp update -n chattyapi -g rg-ai200-dev \
+          --image chattyapiregistry.azurecr.io/chattyapi:$(Build.BuildId)

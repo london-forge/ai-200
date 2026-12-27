@@ -9,6 +9,8 @@ locals {
   )
 }
 
+data "azurerm_client_config" "current" {}
+
 resource "azurerm_resource_group" "main" {
   name     = "rg-${var.project_name}-${var.environment}"
   location = var.location
@@ -20,8 +22,6 @@ resource "azurerm_user_assigned_identity" "api_user" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   name                = "api_user"
-
-  depends_on = [azurerm_container_registry.api_registry]
 }
 
 resource "azurerm_user_assigned_identity" "ado_acr_push" {
@@ -31,6 +31,12 @@ resource "azurerm_user_assigned_identity" "ado_acr_push" {
 }
 
 # Role assignments
+resource "azurerm_role_assignment" "container_app_contributor" {
+  scope                = azurerm_container_app.chatty_api_app.id
+  role_definition_name = "Contributor"
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
+}
+
 resource "azurerm_role_assignment" "container_role" {
   scope                = azurerm_container_registry.api_registry.id
   role_definition_name = "AcrPull"
@@ -43,9 +49,15 @@ resource "azurerm_role_assignment" "registry_push" {
   principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
 }
 
+resource "azurerm_role_assignment" "deploy_sub_reader" {
+  scope                = "/subscriptions/${data.azurerm_client_config.current.subscription_id}"
+  role_definition_name = "Reader"
+  principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
+}
+
 # Logging
 resource "azurerm_log_analytics_workspace" "api_log_workspace" {
-  name                = "Chatty-Logs"
+  name                = "chattylogs"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
   sku                 = "PerGB2018"
@@ -65,7 +77,7 @@ resource "azurerm_container_registry" "api_registry" {
 }
 
 resource "azurerm_container_app_environment" "api_app_environment" {
-  name                       = "Chatty-Environment"
+  name                       = "chattyenvironment"
   location                   = azurerm_resource_group.main.location
   resource_group_name        = azurerm_resource_group.main.name
   log_analytics_workspace_id = azurerm_log_analytics_workspace.api_log_workspace.id
@@ -73,7 +85,7 @@ resource "azurerm_container_app_environment" "api_app_environment" {
 }
 
 resource "azurerm_container_app" "chatty_api_app" {
-  name                         = "chatty-api"
+  name                         = "chattyapi"
   container_app_environment_id = azurerm_container_app_environment.api_app_environment.id
   resource_group_name          = azurerm_resource_group.main.name
   revision_mode                = "Single"
@@ -97,6 +109,17 @@ resource "azurerm_container_app" "chatty_api_app" {
       latest_revision = true
     }
   }
+
+  identity {
+    type         = "UserAssigned"
+    identity_ids = [azurerm_user_assigned_identity.api_user.id]
+  }
+  registry {
+    server   = azurerm_container_registry.api_registry.login_server
+    identity = azurerm_user_assigned_identity.api_user.id
+  }
+  depends_on = [azurerm_role_assignment.container_role]
+
 
   # Prevent terraform apply from stomping on images
   #  we're pushing via another pipeline.
