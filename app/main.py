@@ -3,7 +3,7 @@ from fastapi import FastAPI, File, UploadFile, status
 from azure.storage.blob import ContentSettings, BlobType
 from azure.storage.blob.aio import BlobServiceClient
 from azure.servicebus import ServiceBusMessage
-from azure.servicebus.aio import ServiceBusClient, ServiceBusSender
+from azure.servicebus.aio import ServiceBusClient
 from azure.identity.aio import DefaultAzureCredential, AzureCliCredential
 from os import environ
 from pathlib import Path
