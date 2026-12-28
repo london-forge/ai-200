@@ -1,0 +1,20 @@
+flowchart LR
+  U[User uploads doc] --> API[Chat API<br/>FastAPI in Container Apps]
+  API -->|stores file| BLOB[(Blob Storage)]
+  API -->|blob URI claim-check| SB[Service Bus queue]
+  SB --> W[Ingest worker<br/>Container Apps]
+  W -.reads file.-> BLOB
+  W --> E1[Azure OpenAI<br/>Embedding model]
+  E1 --> C[(Cosmos DB<br/>chunks + vectors)]
+
+  Q[User asks question] --> API
+  API --> E2[Azure OpenAI<br/>Embedding model]
+  E2 --> C
+  C -->|top matching chunks| API
+  API --> LLM[Azure OpenAI<br/>Chat model]
+  LLM --> A[Answer with sources]
+
+  ACR[Azure Container Registry] -.AcrPull via Managed Identity.-> API
+  ACR -.AcrPull via Managed Identity.-> W
+  KV[Key Vault] -.secrets.-> API
+  KV -.secrets.-> W
