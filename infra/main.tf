@@ -123,7 +123,7 @@ resource "azurerm_container_app" "chatty_api_app" {
 
       env {
         name  = "AZURE_CLIENT_ID"
-        value = azurerm_user_assigned_identity.api_user.id
+        value = azurerm_user_assigned_identity.api_user.client_id
       }
     }
   }
