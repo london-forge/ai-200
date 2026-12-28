@@ -20,7 +20,7 @@ else:
     azure_client_id = environ["AZURE_CLIENT_ID"]
     credential = DefaultAzureCredential()
 
-bus_endpoint = environ["BUS_ENDPOINT"]
+bus_endpoint = environ["SERVICE_BUS_URL"]
 storage_url = environ["STORAGE_URL"]
 
 blob_service = BlobServiceClient(account_url=storage_url, credential=credential)
