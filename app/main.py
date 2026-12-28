@@ -4,7 +4,7 @@ from azure.storage.blob import ContentSettings, BlobType
 from azure.storage.blob.aio import BlobServiceClient
 from azure.servicebus import ServiceBusMessage
 from azure.servicebus.aio import ServiceBusClient, ServiceBusSender
-from azure.identity import DefaultAzureCredential, VisualStudioCodeCredential, InteractiveBrowserCredential, AzureCliCredential
+from azure.identity.aio import DefaultAzureCredential, AzureCliCredential
 from os import environ
 from pathlib import Path
 from json import dumps
@@ -53,8 +53,8 @@ async def documents(file: UploadFile = File(...), status_code=status.HTTP_202_AC
         "filename": safe_name,
         "content_type": file.content_type
     }
-
-    async with bus_client.get_queue_sender(queue_name="ingest_jobs", client_identifier=azure_client_id) as queue_sender:
+    
+    async with bus_client.get_queue_sender(queue_name="ingest_jobs") as queue_sender:
         await queue_sender.send_messages(ServiceBusMessage(dumps(payload)))
 
     return {"filename": safe_name, "size": len(file_bytes)}
