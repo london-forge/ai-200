@@ -55,6 +55,18 @@ resource "azurerm_role_assignment" "deploy_sub_reader" {
   principal_id         = azurerm_user_assigned_identity.ado_acr_push.principal_id
 }
 
+resource "azurerm_role_assignment" "api_user_blob_contributor" {
+  scope                = azurerm_storage_container.documents.id
+  role_definition_name = "Storage Blob Data Contributor"
+  principal_id         = azurerm_user_assigned_identity.api_user.principal_id
+}
+
+resource "azurerm_role_assignment" "api_user_ingest_queue_sender" {
+  scope                = azurerm_servicebus_queue.ingest_jobs.id
+  role_definition_name = "Azure Service Bus Data Sender"
+  principal_id         = azurerm_user_assigned_identity.api_user.principal_id
+}
+
 # Logging
 resource "azurerm_log_analytics_workspace" "api_log_workspace" {
   name                = "chattylogs"
@@ -98,6 +110,21 @@ resource "azurerm_container_app" "chatty_api_app" {
       image  = "mcr.microsoft.com/k8se/quickstart:latest"
       cpu    = 0.25
       memory = "0.5Gi"
+
+      env {
+        name  = "STORAGE_URL"
+        value = azurerm_storage_account.main.primary_blob_endpoint
+      }
+
+      env {
+        name  = "SERVICE_BUS_URL"
+        value = azurerm_servicebus_namespace.main.endpoint
+      }
+
+      env {
+        name  = "AZURE_CLIENT_ID"
+        value = azurerm_user_assigned_identity.api_user.client_id
+      }
     }
   }
 
@@ -130,4 +157,37 @@ resource "azurerm_container_app" "chatty_api_app" {
   }
 
   tags = local.common_tags
+}
+
+# Storage
+resource "azurerm_storage_account" "main" {
+  name                     = "chattymainstorage"
+  resource_group_name      = azurerm_resource_group.main.name
+  location                 = azurerm_resource_group.main.location
+  account_tier             = "Standard"
+  account_replication_type = "LRS"
+
+  tags = local.common_tags
+}
+
+resource "azurerm_storage_container" "documents" {
+  name                  = "documents"
+  storage_account_id    = azurerm_storage_account.main.id
+  container_access_type = "private"
+}
+
+# Service bus
+resource "azurerm_servicebus_namespace" "main" {
+  name                = "chattymainbus"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  sku                 = "Basic"
+
+  tags = local.common_tags
+}
+
+resource "azurerm_servicebus_queue" "ingest_jobs" {
+  name                 = "ingest_jobs"
+  namespace_id         = azurerm_servicebus_namespace.main.id
+  partitioning_enabled = false
 }
