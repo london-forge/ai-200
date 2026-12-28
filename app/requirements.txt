@@ -1,2 +1,7 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
+azure-identity
+azure-storage-blob
+azure-service-bus
+aiohttp
+python-multipart
