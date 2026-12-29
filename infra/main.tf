@@ -17,6 +17,14 @@ resource "azurerm_resource_group" "main" {
   tags     = local.common_tags
 }
 
+# This group uses a separate location as westus2 doesn't have
+#  available slots in the quota for an openai account.
+resource "azurerm_resource_group" "openai" {
+  name     = "rg-${var.project_name}-openai-${var.environment}"
+  location = var.openai_location
+  tags     = local.common_tags
+}
+
 # Managed identity
 resource "azurerm_user_assigned_identity" "api_user" {
   resource_group_name = azurerm_resource_group.main.name
@@ -190,4 +198,46 @@ resource "azurerm_servicebus_queue" "ingest_jobs" {
   name                 = "ingest_jobs"
   namespace_id         = azurerm_servicebus_namespace.main.id
   partitioning_enabled = false
+}
+
+# Cognitive services
+resource "azurerm_cognitive_account" "openai" {
+  name                  = "oai-chatty"
+  resource_group_name   = azurerm_resource_group.openai.name
+  location              = azurerm_resource_group.openai.location
+  kind                  = "OpenAI"
+  sku_name              = "S0"
+  custom_subdomain_name = "oai-chatty"
+}
+
+resource "azurerm_cognitive_deployment" "embedding" {
+  name                 = "text-embedding-3-small"
+  cognitive_account_id = azurerm_cognitive_account.openai.id
+
+  model {
+    format  = "OpenAI"
+    name    = "text-embedding-3-small"
+    version = "1"
+  }
+
+  sku {
+    name     = "GlobalStandard"
+    capacity = 10
+  }
+}
+
+resource "azurerm_cognitive_deployment" "chat" {
+  name                 = "gpt-5-mini"
+  cognitive_account_id = azurerm_cognitive_account.openai.id
+
+  model {
+    format  = "OpenAI"
+    name    = "gpt-5-mini"
+    version = "2025-08-07"
+  }
+
+  sku {
+    name     = "GlobalStandard"
+    capacity = 10
+  }
 }

@@ -16,6 +16,12 @@ variable "location" {
   default     = "westus2"
 }
 
+variable "openai_location" {
+  description = "Azure region for OpenAI resources."
+  type        = string
+  default     = "eastus2"
+}
+
 variable "tags" {
   description = "Common tags applied to all resources."
   type        = map(string)
