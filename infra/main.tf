@@ -17,6 +17,14 @@ resource "azurerm_resource_group" "main" {
   tags     = local.common_tags
 }
 
+# This group uses a separate location as westus2 doesn't have
+#  available slots in the quota for an openai account.
+resource "azurerm_resource_group" "openai" {
+  name     = "rg-${var.project_name}-openai-${var.environment}"
+  location = var.openai_location
+  tags     = local.common_tags
+}
+
 # Managed identity
 resource "azurerm_user_assigned_identity" "api_user" {
   resource_group_name = azurerm_resource_group.main.name
@@ -195,8 +203,8 @@ resource "azurerm_servicebus_queue" "ingest_jobs" {
 # Cognitive services
 resource "azurerm_cognitive_account" "openai" {
   name                  = "oai-chatty"
-  resource_group_name   = azurerm_resource_group.main.name
-  location              = azurerm_resource_group.main.location
+  resource_group_name   = azurerm_resource_group.openai.name
+  location              = azurerm_resource_group.openai.location
   kind                  = "OpenAI"
   sku_name              = "S0"
   custom_subdomain_name = "oai-chatty"
